@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { api, ApiError } from '@/lib/api';
 import { useMatch, useMatchContext } from '@/lib/match';
@@ -7,6 +7,7 @@ import { useSession } from '@/lib/session';
 import type { ChatMessage } from '@/lib/types';
 import { Composer } from '@/ui/Composer';
 import { Avatar, Button, FormError, Notice, Skeleton, T } from '@/ui/kit';
+import { Enter } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -38,6 +39,10 @@ export function Chat() {
   const [error, setError] = useState<string | null>(null);
   const [wait, setWait] = useState(0);
   const newest = useMemo(() => [...(chat ?? [])].reverse(), [chat]);
+  // Messages newer than the last one already shown slide in. Older history just appears.
+  const top = newest[0]?.id ?? 0;
+  const seen = useRef<number | null>(null);
+  useEffect(() => { if (chat) seen.current = top; }, [chat, top]);
   useEffect(() => {
     if (wait <= 0) return;
     const timer = setTimeout(() => setWait(wait - 1), 1000);
@@ -64,7 +69,7 @@ export function Chat() {
       {!chat ? (status === 'offline' ? <Notice icon="cloud-offline-outline" title="Chat needs a connection" text="Messages will load when you're back online." /> : <Skeleton heights={[44, 60, 44, 44]} />)
         : !chat.length ? <Notice icon="chatbubbles-outline" title="No messages yet" text="Say what you think of the last over." />
           : <FlatList inverted data={newest} keyExtractor={(m) => String(m.id)} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingVertical: 10 }} accessibilityLabel="Fan chat"
-              renderItem={({ item, index }) => <Bubble m={item} mine={item.userId === user?.id} first={newest[index + 1]?.userId !== item.userId} />} />}
+              renderItem={({ item, index }) => <Enter play={seen.current !== null && item.id > seen.current}><Bubble m={item} mine={item.userId === user?.id} first={newest[index + 1]?.userId !== item.userId} /></Enter>} />}
       {(error || wait > 0) && <View style={{ paddingHorizontal: 10, paddingBottom: 8 }}><FormError text={wait > 0 ? `Slow down a little. You can send again in ${wait} s.` : error} /></View>}
       {user ? <Composer value={text} onChange={(v) => { setText(v); setError(null); }} onSend={() => void send()} placeholder="Message the fans" busy={busy} blocked={wait > 0} max={280} />
         : <View style={{ padding: 12 }}><Button label="Log in to chat" onPress={() => router.push('/login')} /></View>}

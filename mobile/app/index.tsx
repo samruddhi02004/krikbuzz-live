@@ -9,6 +9,7 @@ import { plural } from '@/lib/score';
 import { useSession } from '@/lib/session';
 import type { MatchBrief, RecentGame } from '@/lib/types';
 import { Icon, IconButton, Notice, Skeleton, T, Tap, TeamBadge } from '@/ui/kit';
+import { LiveDot } from '@/ui/motion';
 import { ScorePlates } from '@/ui/Plates';
 import { Screen } from '@/ui/Screen';
 import { board, useTheme } from '@/ui/theme';
@@ -26,7 +27,7 @@ function LiveCard({ m, onPress }: { m: MatchBrief; onPress(): void }) {
       <LinearGradient colors={board.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 16 }}>
       <View style={s.between}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, flexShrink: 1 }}>
-          <View style={s.liveDot} /><T v="small" color={board.soft} numberOfLines={1}>{`Live. ${m.title}, game ${m.game}`}</T>
+          <LiveDot /><T v="small" color={board.soft} numberOfLines={1}>{`Live. ${m.title}, game ${m.game}`}</T>
         </View>
         {m.fans > 0 && <View style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}><Icon name="people" size={14} color={board.soft} /><T v="small" color={board.soft}>{m.fans}</T></View>}
       </View>
@@ -108,7 +109,6 @@ export default function HomeScreen() {
 const s = StyleSheet.create({
   between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   live: { borderRadius: 16, overflow: 'hidden' },
-  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: board.live },
   foot: { marginTop: 14, paddingTop: 11, borderTopWidth: 1, borderTopColor: board.line },
   offline: { flexDirection: 'row', gap: 8, padding: 10, borderRadius: 10, alignItems: 'center' },
   result: { flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },

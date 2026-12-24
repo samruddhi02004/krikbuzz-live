@@ -6,6 +6,7 @@ import { buildFeed, plural, surname, teamShort, type FeedFilter, type FeedItem }
 import { useSession } from '@/lib/session';
 import type { Ball, Match, Summary } from '@/lib/types';
 import { BallChip, Card, Icon, Notice, Segments, Skeleton, T, Tap, nativeDriver, useReducedMotion } from '@/ui/kit';
+import { Enter } from '@/ui/motion';
 import { font, useTheme } from '@/ui/theme';
 import { PredictCard } from './PredictCard';
 
@@ -159,8 +160,11 @@ export function Live() {
   const items = useMemo(() => buildFeed(balls, filter), [balls, filter]);
   const lastSeq = balls[balls.length - 1]?.seq ?? 0;
   const unseen = away === null ? 0 : lastSeq - away;
+  // A ball that has just been bowled drops in at the top. A backlog after a break doesn't.
+  const seen = useRef(lastSeq);
+  useEffect(() => { seen.current = lastSeq; }, [lastSeq]);
   const render = useCallback(({ item }: { item: FeedItem }) => {
-    if (item.kind === 'ball') return <BallRow ball={item.ball} />;
+    if (item.kind === 'ball') return <Enter from="above" play={seen.current > 0 && item.ball.seq > seen.current && item.ball.seq - seen.current <= 2}><BallRow ball={item.ball} /></Enter>;
     return item.kind === 'over' ? <OverRow ball={item.ball} match={match!} /> : <InningsRow ball={item.ball} match={match!} />;
   }, [match]);
   if (!match) return <Skeleton heights={[120, 44, 64, 64, 64]} />;

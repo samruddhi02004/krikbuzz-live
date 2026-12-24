@@ -74,13 +74,27 @@ export function IconButton({ name, label, onPress, color, selected }: { name: Ic
 
 export function Segments<V extends string>({ options, value, onChange, label }: { options: { value: V; label: string }[]; value: V; onChange(v: V): void; label: string }) {
   const t = useTheme();
+  const reduced = useReducedMotion();
+  const at = Math.max(0, options.findIndex((o) => o.value === value));
+  const [cell, setCell] = useState(0);
+  const x = useRef(new Animated.Value(0)).current;
+  const placed = useRef(0);
+  useEffect(() => {
+    if (!cell) return;
+    // The first placing, and any change of width, happens without a slide.
+    if (placed.current !== cell || reduced) x.setValue(at * cell);
+    else Animated.spring(x, { toValue: at * cell, speed: 18, bounciness: 4, useNativeDriver: nativeDriver }).start();
+    placed.current = cell;
+  }, [at, cell, reduced, x]);
+  const thumb = { backgroundColor: t.dark ? t.line : t.card };
   return (
     <View accessibilityRole="tablist" accessibilityLabel={label} style={[kit.segments, { backgroundColor: t.sunk }]}>
+      {!!cell && <Animated.View style={[kit.thumb, thumb, { width: cell, transform: [{ translateX: x }] }]} />}
       {options.map((o) => {
         const on = o.value === value;
         return (
           <Pressable key={o.value} onPress={() => onChange(o.value)} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on}
-            style={[kit.segment, on && { backgroundColor: t.dark ? t.line : t.card }]}>
+            onLayout={o === options[0] ? (e) => setCell(e.nativeEvent.layout.width) : undefined} style={[kit.segment, on && !cell && thumb]}>
             <T v="small" numberOfLines={1} color={on ? t.ink : t.soft} style={{ fontFamily: on ? font.bold : font.medium }}>{o.label}</T>
           </Pressable>
         );
@@ -168,6 +182,7 @@ export const kit = StyleSheet.create({
   button: { minHeight: 48, borderRadius: 10, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
   segments: { flexDirection: 'row', padding: 3, borderRadius: 10 },
+  thumb: { position: 'absolute', left: 3, top: 3, bottom: 3, borderRadius: 8 },
   segment: { flex: 1, minHeight: 38, borderRadius: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
   card: { borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, padding: 14 },
   notice: { alignItems: 'center', justifyContent: 'center', gap: 8, padding: 28, flexGrow: 1 },

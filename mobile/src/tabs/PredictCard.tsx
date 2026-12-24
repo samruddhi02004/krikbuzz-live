@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { api, ApiError } from '@/lib/api';
 import { useMatch, useMatchContext } from '@/lib/match';
@@ -8,6 +8,7 @@ import { bucketText, plural } from '@/lib/score';
 import { useSession } from '@/lib/session';
 import type { Bucket, Prediction } from '@/lib/types';
 import { Button, Card, FormError, Icon, T, Tap } from '@/ui/kit';
+import { Enter } from '@/ui/motion';
 import { font, useTheme } from '@/ui/theme';
 
 const OPTIONS: { bucket: Bucket; range: string }[] = [{ bucket: '0-5', range: '0–5' }, { bucket: '6-10', range: '6–10' }, { bucket: '11+', range: '11+' }];
@@ -22,12 +23,15 @@ export function PredictCard() {
   const [pick, setPick] = useState<{ key: string; bucket: Bucket } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ key: string; text: string } | null>(null);
+  // The lock drops in when the fan locks a pick, not each time a locked card is opened.
+  const wasOpen = useRef(false);
   const next = match?.nextOver;
   const key = next ? `${next.game}-${next.innings}-${next.over}` : '';
   useEffect(() => { setPick(null); setError((e) => (e && e.key !== key ? null : e)); }, [key]);
   if (!match || !next) return null;
 
   const made = predictions?.find((p) => p.game === next.game && p.innings === next.innings && p.over === next.over);
+  if (!made && predictions) wasOpen.current = true;
   const current = match.scorecard[match.scorecard.length - 1];
   const over = current.overs[current.overs.length - 1];
   const bowled = over && !over.complete ? current.legalBalls % 6 : 6;
@@ -67,7 +71,7 @@ export function PredictCard() {
         </View>
       </View>
       {made ? (
-        <View style={s.locked}><Icon name="lock-closed" size={16} color={t.accent} /><T v="small" soft style={{ flex: 1 }}>Locked in. Points land when the over ends.</T></View>
+        <View style={s.locked}><Enter from="small" play={wasOpen.current}><Icon name="lock-closed" size={16} color={t.accent} /></Enter><T v="small" soft style={{ flex: 1 }}>Locked in. Points land when the over ends.</T></View>
       ) : (
         <>
           <View accessibilityRole="radiogroup" accessibilityLabel="Runs in the over" style={s.options}>
@@ -83,7 +87,7 @@ export function PredictCard() {
               );
             })}
           </View>
-          {selected && <Button label={user ? `Lock in ${bucketText[selected]}` : 'Log in to predict'} icon={user ? 'lock-closed' : undefined} busy={busy} disabled={status !== 'live'} onPress={() => void lock()} style={{ marginTop: 10 }} />}
+          {selected && <Enter><Button label={user ? `Lock in ${bucketText[selected]}` : 'Log in to predict'} icon={user ? 'lock-closed' : undefined} busy={busy} disabled={status !== 'live'} onPress={() => void lock()} style={{ marginTop: 10 }} /></Enter>}
         </>
       )}
       {error?.text && !made && <View style={{ marginTop: 10 }}><FormError text={error.text} /></View>}

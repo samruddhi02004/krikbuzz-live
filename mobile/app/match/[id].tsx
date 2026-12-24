@@ -11,6 +11,7 @@ import { Live } from '@/tabs/Live';
 import { Predict } from '@/tabs/Predict';
 import { Scorecard } from '@/tabs/Scorecard';
 import { Icon, IconButton, Notice, Skeleton, T, nativeDriver, type IconName } from '@/ui/kit';
+import { Enter, LiveDot } from '@/ui/motion';
 import { Scoreboard } from '@/ui/Scoreboard';
 import { Screen } from '@/ui/Screen';
 import { board, font, useTheme } from '@/ui/theme';
@@ -79,6 +80,7 @@ function Centre() {
   const { match, fans, status, missing } = useMatch();
   const params = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<Tab>(params.tab && params.tab in TABS ? (params.tab as Tab) : 'live');
+  const switched = useRef(false);
   const [typing, setTyping] = useState(false);
   useEffect(() => {
     if (Platform.OS === 'web') return;
@@ -95,7 +97,7 @@ function Centre() {
           <IconButton name="chevron-back" label="Back to matches" color={board.text} onPress={back} />
           <T v="small" color={board.soft} numberOfLines={1} style={{ flex: 1 }}>{match ? `${match.title}, game ${match.game}` : 'Match centre'}</T>
           <View accessible accessibilityLabel={`${status === 'live' ? 'Live' : 'Connecting'}. ${plural(fans, 'fan')} watching`} style={s.fans}>
-            <View style={[s.dot, { backgroundColor: status === 'live' ? board.live : board.line }]} />
+            <LiveDot on={status === 'live'} />
             <T v="small" color={board.text}>{missing ? 'Not found' : status === 'live' ? `${fans} watching` : status === 'offline' ? 'Offline' : 'Connecting'}</T>
           </View>
         </View>
@@ -106,7 +108,7 @@ function Centre() {
       <View style={{ flex: 1 }}>
         {missing ? <Notice icon="search-outline" title="That match doesn't exist" text="The link may be old. The live matches are on the home screen." action={{ label: 'See live matches', onPress: () => router.replace('/') }} />
           : !match && status === 'offline' ? <Notice icon="cloud-offline-outline" title="Can't load this match" text="You need a connection the first time you open a match. It will load by itself once you're online." />
-            : !match ? <Skeleton heights={[150, 44, 60, 60, 60, 60]} /> : <Body />}
+            : !match ? <Skeleton heights={[150, 44, 60, 60, 60, 60]} /> : <Enter key={tab} play={switched.current} style={{ flex: 1 }}><Body /></Enter>}
         <PointsToast />
       </View>
       {!typing && !missing && (
@@ -114,7 +116,7 @@ function Centre() {
           {(Object.keys(TABS) as Tab[]).map((k) => {
             const on = k === tab;
             return (
-              <Pressable key={k} accessibilityRole="tab" accessibilityLabel={TABS[k].label} accessibilityState={{ selected: on }} aria-selected={on} onPress={() => setTab(k)} style={s.tab}>
+              <Pressable key={k} accessibilityRole="tab" accessibilityLabel={TABS[k].label} accessibilityState={{ selected: on }} aria-selected={on} onPress={() => { switched.current = true; setTab(k); }} style={s.tab}>
                 <Icon name={(on ? TABS[k].icon : `${TABS[k].icon}-outline`) as IconName} size={22} color={on ? t.accent : t.soft} />
                 <T v="small" color={on ? t.accent : t.soft} maxFontSizeMultiplier={1.2} style={{ fontSize: 12, lineHeight: 15, fontFamily: on ? font.bold : font.medium }}>{TABS[k].label}</T>
               </Pressable>
@@ -134,7 +136,6 @@ export default function MatchScreen() {
 const s = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', paddingLeft: 4, paddingRight: 16, height: 48 },
   fans: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
   offline: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, minHeight: 44 },
   tabs: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth },
   tab: { flex: 1, minHeight: 54, alignItems: 'center', justifyContent: 'center', gap: 2 },
