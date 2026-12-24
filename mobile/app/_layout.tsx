@@ -23,10 +23,10 @@ function Screens() {
   const reduced = useReducedMotion();
   const [opening, setOpening] = useState(true);
   const showing = opening && !reduced;
-  const uncover = useCallback(() => void SplashScreen.hideAsync().catch(() => {}), []);
+  const uncover = useCallback(() => SplashScreen.hideAsync().catch(() => {}), []);
   const opened = useCallback(() => setOpening(false), []);
-  // The still splash stays up until the film has a frame to show, so nothing flashes in between.
-  useEffect(() => { if (ready && !showing) uncover(); }, [ready, showing, uncover]);
+  // The film takes the still splash down itself, as soon as it is on the screen behind it.
+  useEffect(() => { if (ready && !showing) void uncover(); }, [ready, showing, uncover]);
   if (!ready) return null;
   return (
     <View style={{ flex: 1 }}>
@@ -37,7 +37,7 @@ function Screens() {
       <Stack.Screen name="profile" options={{ title: 'Profile' }} />
     </Stack>
     {/* The first screen loads underneath, so the score is ready when the film ends. */}
-    {showing && <LogoFilm opening onReady={uncover} onDone={opened} />}
+    {showing && <LogoFilm onReady={uncover} onDone={opened} />}
     </View>
   );
 }

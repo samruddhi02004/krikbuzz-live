@@ -10,22 +10,40 @@ jest.mock('expo-video', () => ({
 beforeEach(() => { jest.useFakeTimers(); mockPlayer.play.mockClear(); });
 afterEach(() => { jest.useRealTimers(); });
 const wait = (ms: number) => act(async () => { jest.advanceTimersByTime(ms); });
+const layout = { nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 844 } } };
 
-test('tapping the logo plays the film with sound, and it closes when the film ends', async () => {
+test('tapping the logo plays the frames in the header, then leaves the still logo', async () => {
   await render(<Logo />);
+  expect(screen.queryAllByTestId('logo-frames')).toHaveLength(0);
   await fireEvent.press(screen.getByLabelText('Krikbuzz. Play the logo animation'));
-  expect(mockPlayer.play).toHaveBeenCalledTimes(1);
-  expect(mockPlayer.muted).toBe(false);
-  await act(async () => mockOn.playToEnd());
-  await wait(600);
-  expect(screen.queryByLabelText('Krikbuzz. Skip the logo animation')).toBeNull();
+  await wait(5000);
+  // Nothing moves until the frames are ready, so the still logo never blinks out early.
+  expect(screen.queryAllByTestId('logo-frames')).toHaveLength(1);
+  await fireEvent(screen.getByTestId('logo-frames'), 'load');
+  await wait(4000);
+  expect(screen.queryAllByTestId('logo-frames')).toHaveLength(0);
+  expect(mockPlayer.play).not.toHaveBeenCalled();
 });
 
-test('a film that cannot play or never starts gives way to the app', async () => {
+test('the opening film takes the splash down before it plays, and runs to its end', async () => {
+  const order: string[] = [];
+  mockPlayer.play.mockImplementation(() => order.push('play'));
+  const done = jest.fn();
+  await render(<LogoFilm onReady={async () => { order.push('splash down'); }} onDone={done} />);
+  expect(order).toEqual([]);
+  await fireEvent(screen.getByLabelText('Krikbuzz. Skip the logo animation').parent!, 'layout', layout);
+  await wait(0);
+  expect(order.slice(0, 2)).toEqual(['splash down', 'play']);
+  expect(done).not.toHaveBeenCalled();
+  await act(async () => mockOn.playToEnd());
+  await wait(600);
+  expect(done).toHaveBeenCalledTimes(1);
+});
+
+test('a film that never starts gives way to the app', async () => {
   const ready = jest.fn(), done = jest.fn();
-  await render(<LogoFilm opening onReady={ready} onDone={done} />);
-  expect(mockPlayer.muted).toBe(true);
-  await wait(2400);
+  await render(<LogoFilm onReady={ready} onDone={done} />);
+  await wait(2900);
   expect(done).not.toHaveBeenCalled();
   await wait(600);
   expect(ready).toHaveBeenCalled();
