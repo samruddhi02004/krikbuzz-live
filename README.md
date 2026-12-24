@@ -32,6 +32,18 @@ The APK is signed with Expo's shared debug key. That is fine for testing, but th
 
 ## Deploy
 
+### Render and Vercel
+
+Render runs the server and its database. Vercel hosts the web app.
+
+1. **Render:** open [Blueprints](https://dashboard.render.com/blueprints), choose **New Blueprint Instance**, and pick this repository. `render.yaml` sets everything up. Enter an email for the admin account when it asks. Copy the server's address, which ends in `.onrender.com`.
+2. **Vercel:** [import](https://vercel.com/new) this repository and leave the root directory as it is. Add the environment variable `EXPO_PUBLIC_API_URL` with the Render address, then deploy.
+3. **Android app:** give the same Render address to the **Build mobile app** workflow.
+
+On Render's free plan the server sleeps after 15 minutes with no visitors and takes about a minute to wake, and the matches pause meanwhile. The free database expires 30 days after it is created. Paid plans remove both limits.
+
+### One container
+
 The `Dockerfile` builds one container with the web app and the server.
 
 - Set `DATABASE_URL` to a Postgres database. Without it, data lives inside the container and is lost when the container is replaced.
