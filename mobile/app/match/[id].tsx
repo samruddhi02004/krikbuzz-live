@@ -95,7 +95,7 @@ function Centre() {
           <IconButton name="chevron-back" label="Back to matches" color={board.text} onPress={back} />
           <T v="small" color={board.soft} numberOfLines={1} style={{ flex: 1 }}>{match ? `${match.title}, game ${match.game}` : 'Match centre'}</T>
           <View accessible accessibilityLabel={`${status === 'live' ? 'Live' : 'Connecting'}. ${plural(fans, 'fan')} watching`} style={s.fans}>
-            <View style={[s.dot, { backgroundColor: status === 'live' ? '#FF6B5E' : board.line }]} />
+            <View style={[s.dot, { backgroundColor: status === 'live' ? board.live : board.line }]} />
             <T v="small" color={board.text}>{missing ? 'Not found' : status === 'live' ? `${fans} watching` : status === 'offline' ? 'Offline' : 'Connecting'}</T>
           </View>
         </View>
@@ -115,8 +115,8 @@ function Centre() {
             const on = k === tab;
             return (
               <Pressable key={k} accessibilityRole="tab" accessibilityLabel={TABS[k].label} accessibilityState={{ selected: on }} aria-selected={on} onPress={() => setTab(k)} style={s.tab}>
-                <Icon name={(on ? TABS[k].icon : `${TABS[k].icon}-outline`) as IconName} size={22} color={on ? t.green : t.soft} />
-                <T v="small" color={on ? t.green : t.soft} maxFontSizeMultiplier={1.2} style={{ fontSize: 12, lineHeight: 15, fontFamily: on ? font.bold : font.medium }}>{TABS[k].label}</T>
+                <Icon name={(on ? TABS[k].icon : `${TABS[k].icon}-outline`) as IconName} size={22} color={on ? t.accent : t.soft} />
+                <T v="small" color={on ? t.accent : t.soft} maxFontSizeMultiplier={1.2} style={{ fontSize: 12, lineHeight: 15, fontFamily: on ? font.bold : font.medium }}>{TABS[k].label}</T>
               </Pressable>
             );
           })}

@@ -2,16 +2,16 @@ import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Platform, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useLiveEvent, useMatch } from '@/lib/match';
-import { overs, plural, teamName } from '@/lib/score';
+import { overs, plural, teamName, teamShort } from '@/lib/score';
 import type { Ball, Match } from '@/lib/types';
-import { BallChip, T, nativeDriver, useReducedMotion } from './kit';
+import { BallChip, T, TeamBadge, nativeDriver, useReducedMotion } from './kit';
 import { ScorePlates } from './Plates';
-import { board, font } from './theme';
+import { board, font, marks } from './theme';
 
 const MOMENTS = {
-  W: { word: 'Wicket', bg: '#B4261E', fg: '#FFFFFF' },
-  '4': { word: 'Four', bg: '#F5B72E', fg: '#33240A' },
-  '6': { word: 'Six', bg: '#CFC8FF', fg: '#221A66' },
+  W: { word: 'Wicket', ...marks.wicket },
+  '4': { word: 'Four', ...marks.four },
+  '6': { word: 'Six', ...marks.six },
 };
 const momentOf = (b: Ball) => (b.isWicket ? 'W' : b.batRuns === 6 ? '6' : b.batRuns === 4 ? '4' : null) as keyof typeof MOMENTS | null;
 
@@ -91,7 +91,10 @@ export function Scoreboard({ compact }: { compact: boolean }) {
     <View style={s.board}>
       <View style={s.top}>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <T v="heading" color={board.text} numberOfLines={1} accessibilityRole="header">{teamName(m, i.battingTeam)}</T>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
+            <TeamBadge id={i.battingTeam} short={teamShort(m, i.battingTeam)} size={34} />
+            <T v="heading" color={board.text} numberOfLines={1} accessibilityRole="header" style={{ flexShrink: 1 }}>{teamName(m, i.battingTeam)}</T>
+          </View>
           <View style={{ marginTop: 6 }}><ScorePlates runs={i.runs} wickets={i.wickets} size={64} /></View>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
@@ -139,7 +142,7 @@ export function Scoreboard({ compact }: { compact: boolean }) {
 }
 
 const s = StyleSheet.create({
-  board: { backgroundColor: board.bg, paddingHorizontal: 16, paddingBottom: 0 },
+  board: { paddingHorizontal: 16, paddingBottom: 0 },
   top: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
   stat: { fontFamily: font.num, fontSize: 25, lineHeight: 29, fontVariant: ['tabular-nums'] },
   chase: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, alignItems: 'center', marginTop: 10, minHeight: 21 },

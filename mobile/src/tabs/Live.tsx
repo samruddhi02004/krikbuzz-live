@@ -60,7 +60,7 @@ export function SummaryCard({ summary }: { summary: Summary }) {
     <Card style={{ gap: 8 }}>
       <T v="heading">{summary.headline}</T>
       {summary.highlights.map((h) => (
-        <View key={h} style={{ flexDirection: 'row', gap: 8 }}><View style={[s.bullet, { backgroundColor: t.green }]} /><T style={{ flex: 1 }}>{h}</T></View>
+        <View key={h} style={{ flexDirection: 'row', gap: 8 }}><View style={[s.bullet, { backgroundColor: t.accent }]} /><T style={{ flex: 1 }}>{h}</T></View>
       ))}
       {summary.source === 'ai' && <T v="small" soft>Written by AI from the scorecard</T>}
     </Card>
@@ -74,7 +74,7 @@ function InningsRow({ ball, match }: { ball: Ball; match: Match }) {
     <View style={{ paddingVertical: 14, paddingHorizontal: 16, gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <View style={{ height: 1, flex: 1, backgroundColor: t.line }} />
-        <T v="strong" color={t.green} style={{ flexShrink: 1, textAlign: 'center' }}>{ball.result ? ball.result.text : `${teamShort(match, ball.battingTeam)} ${ball.score.runs}/${ball.score.wickets}, innings over`}</T>
+        <T v="strong" color={t.accent} style={{ flexShrink: 1, textAlign: 'center' }}>{ball.result ? ball.result.text : `${teamShort(match, ball.battingTeam)} ${ball.score.runs}/${ball.score.wickets}, innings over`}</T>
         <View style={{ height: 1, flex: 1, backgroundColor: t.line }} />
       </View>
       {summary && <SummaryCard summary={summary} />}
@@ -140,7 +140,7 @@ function AdminBar() {
     <Card style={{ gap: 8 }}>
       <T v="small" soft>Admin: bowl a ball now</T>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {CONTROLS.map(([label, outcome]) => <Tap key={label} onPress={() => void bowl(outcome)} style={[s.control, { backgroundColor: t.greenWash }]}><T v="strong" color={t.green}>{label}</T></Tap>)}
+        {CONTROLS.map(([label, outcome]) => <Tap key={label} onPress={() => void bowl(outcome)} style={[s.control, { backgroundColor: t.accentWash }]}><T v="strong" color={t.accent}>{label}</T></Tap>)}
       </View>
       {error && <T v="small" color={t.red}>{error}</T>}
     </Card>
@@ -181,7 +181,7 @@ export function Live() {
       />
       {unseen > 0 && (
         <View style={s.jump} pointerEvents="box-none">
-          <Tap onPress={() => list.current?.scrollToOffset({ offset: 0, animated: true })} style={[s.jumpButton, { backgroundColor: t.green }]}>
+          <Tap onPress={() => list.current?.scrollToOffset({ offset: 0, animated: true })} style={[s.jumpButton, { backgroundColor: t.accent }]}>
             <Icon name="arrow-up" size={16} color={t.onAccent} /><T v="strong" color={t.onAccent}>{plural(unseen, 'new ball')}</T>
           </Tap>
         </View>

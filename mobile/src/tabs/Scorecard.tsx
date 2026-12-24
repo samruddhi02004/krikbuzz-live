@@ -50,7 +50,7 @@ function OverBars({ innings: i }: { innings: Innings }) {
           return (
             <Pressable key={k} onPress={() => setPicked(o.over)} accessibilityRole="button" accessibilityLabel={`Over ${o.over}, ${plural(o.runs, 'run')}, ${plural(o.wickets, 'wicket')}`} style={s.bar}>
               {Array.from({ length: Math.min(o.wickets, 4) }, (_, w) => <View key={w} style={[s.wicket, { backgroundColor: t.red }]} />)}
-              <View style={{ alignSelf: 'stretch', height: Math.max(2, (o.runs / top) * 84), borderTopLeftRadius: 3, borderTopRightRadius: 3, backgroundColor: t.green, opacity: o.over === shown.over ? 1 : 0.5 }} />
+              <View style={{ alignSelf: 'stretch', height: Math.max(2, (o.runs / top) * 84), borderTopLeftRadius: 3, borderTopRightRadius: 3, backgroundColor: t.accent, opacity: o.over === shown.over ? 1 : 0.5 }} />
             </Pressable>
           );
         })}

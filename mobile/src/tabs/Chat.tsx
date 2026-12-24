@@ -6,7 +6,7 @@ import { useMatch, useMatchContext } from '@/lib/match';
 import { useSession } from '@/lib/session';
 import type { ChatMessage } from '@/lib/types';
 import { Composer } from '@/ui/Composer';
-import { Button, FormError, Notice, Skeleton, T } from '@/ui/kit';
+import { Avatar, Button, FormError, Notice, Skeleton, T } from '@/ui/kit';
 import { useTheme } from '@/ui/theme';
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -15,8 +15,13 @@ const Bubble = memo(function Bubble({ m, mine, first }: { m: ChatMessage; mine: 
   const t = useTheme();
   return (
     <View style={{ alignItems: mine ? 'flex-end' : 'flex-start', paddingHorizontal: 16, paddingTop: first ? 12 : 3 }}>
-      {first && <T v="small" soft style={{ marginBottom: 3 }}>{`${mine ? 'You' : m.name}, ${time(m.createdAt)}`}</T>}
-      <View style={{ maxWidth: '82%', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: mine ? t.green : t.card }}>
+      {first && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+          {!mine && <Avatar id={m.userId} name={m.name} size={24} />}
+          <T v="small" soft>{`${mine ? 'You' : m.name}, ${time(m.createdAt)}`}</T>
+        </View>
+      )}
+      <View style={{ maxWidth: '82%', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: mine ? t.accent : t.card }}>
         <T color={mine ? t.onAccent : t.ink}>{m.text}</T>
       </View>
     </View>

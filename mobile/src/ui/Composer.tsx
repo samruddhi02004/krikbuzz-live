@@ -14,10 +14,10 @@ export function Composer({ value, onChange, onSend, placeholder, busy, blocked, 
       <TextInput
         value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={t.soft} accessibilityLabel={placeholder} maxLength={max}
         returnKeyType="send" submitBehavior="submit" onSubmitEditing={() => { if (!off) onSend(); }} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-        style={[s.input, { backgroundColor: t.sunk, color: t.ink, borderColor: focused ? t.green : 'transparent' }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
+        style={[s.input, { backgroundColor: t.sunk, color: t.ink, borderColor: focused ? t.accent : 'transparent' }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
       />
       {extra}
-      <Tap onPress={onSend} disabled={off} accessibilityLabel="Send" style={[s.send, { backgroundColor: t.green, opacity: off && !busy ? 0.45 : 1 }]}>
+      <Tap onPress={onSend} disabled={off} accessibilityLabel="Send" style={[s.send, { backgroundColor: t.accent, opacity: off && !busy ? 0.45 : 1 }]}>
         {busy ? <ActivityIndicator color={t.onAccent} /> : <Icon name="arrow-up" size={22} color={t.onAccent} />}
       </Tap>
     </View>

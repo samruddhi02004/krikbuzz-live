@@ -61,13 +61,13 @@ export function PredictCard() {
         </View>
         <View accessible accessibilityLabel={left ? `Closes in ${plural(left, 'ball')}` : 'Closes when the next ball is bowled'} style={{ alignItems: 'flex-end', gap: 5 }}>
           <View style={{ flexDirection: 'row', gap: 4 }}>
-            {Array.from({ length: 6 }, (_, k) => <View key={k} style={[s.pip, { backgroundColor: k < bowled ? t.line : t.green }]} />)}
+            {Array.from({ length: 6 }, (_, k) => <View key={k} style={[s.pip, { backgroundColor: k < bowled ? t.line : t.accent }]} />)}
           </View>
           <T v="small" soft>{left ? `Closes in ${plural(left, 'ball')}` : 'Closes next ball'}</T>
         </View>
       </View>
       {made ? (
-        <View style={s.locked}><Icon name="lock-closed" size={16} color={t.green} /><T v="small" soft style={{ flex: 1 }}>Locked in. Points land when the over ends.</T></View>
+        <View style={s.locked}><Icon name="lock-closed" size={16} color={t.accent} /><T v="small" soft style={{ flex: 1 }}>Locked in. Points land when the over ends.</T></View>
       ) : (
         <>
           <View accessibilityRole="radiogroup" accessibilityLabel="Runs in the over" style={s.options}>
@@ -76,7 +76,7 @@ export function PredictCard() {
               return (
                 <View key={o.bucket} style={{ flex: 1 }}>
                   <Tap accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={`${bucketText[o.bucket]} runs`} onPress={() => setPick({ key, bucket: o.bucket })}
-                    style={[s.option, { backgroundColor: on ? t.green : t.sunk }]}>
+                    style={[s.option, { backgroundColor: on ? t.accent : t.sunk }]}>
                     <T color={on ? t.onAccent : t.ink} style={{ fontFamily: font.numBold, fontSize: 28, lineHeight: 32 }}>{o.range}</T>
                   </Tap>
                 </View>

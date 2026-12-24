@@ -59,13 +59,13 @@ export function Ask() {
             <T v="heading" accessibilityRole="header">Ask the match</T>
             <T v="small" soft>Every answer comes from this game's scorecard.</T>
           </View>
-          <IconButton name={aloud ? 'volume-high' : 'volume-mute-outline'} label="Read answers aloud" selected={aloud} color={aloud ? t.green : t.soft} onPress={() => { if (aloud) void Speech.stop(); setAloud(!aloud); }} />
+          <IconButton name={aloud ? 'volume-high' : 'volume-mute-outline'} label="Read answers aloud" selected={aloud} color={aloud ? t.accent : t.soft} onPress={() => { if (aloud) void Speech.stop(); setAloud(!aloud); }} />
         </View>
         {exchanges.map((x) => (
           <View key={x.id} style={{ gap: 6 }}>
-            <View style={[s.question, { backgroundColor: t.green }]}><T color={t.onAccent}>{x.question}</T></View>
+            <View style={[s.question, { backgroundColor: t.accent }]}><T color={t.onAccent}>{x.question}</T></View>
             <View accessibilityLiveRegion="polite" style={[s.answer, { backgroundColor: x.error ? t.redWash : t.card }]}>
-              {x.answer === null ? <ActivityIndicator color={t.green} accessibilityLabel="Finding the answer" /> : (
+              {x.answer === null ? <ActivityIndicator color={t.accent} accessibilityLabel="Finding the answer" /> : (
                 <>
                   <T color={x.error ? t.red : x.grounded ? t.ink : t.soft} style={{ flexShrink: 1 }}>{x.answer}</T>
                   {!x.error && <Tap accessibilityLabel="Read this answer aloud" onPress={() => say(x.answer!)} style={s.speak}><Icon name="volume-medium-outline" size={18} color={t.soft} /></Tap>}
@@ -76,13 +76,13 @@ export function Ask() {
         ))}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {IDEAS.filter((q) => !exchanges.some((x) => x.question === q)).slice(0, exchanges.length ? 3 : 8).map((q) => (
-            <Tap key={q} disabled={busy} onPress={() => void ask(q)} style={[s.idea, { borderColor: t.line, backgroundColor: t.card }]}><T color={t.green}>{q}</T></Tap>
+            <Tap key={q} disabled={busy} onPress={() => void ask(q)} style={[s.idea, { borderColor: t.line, backgroundColor: t.card }]}><T color={t.accent}>{q}</T></Tap>
           ))}
         </View>
       </ScrollView>
-      {(voiceError || listening) && <T v="small" color={listening ? t.green : t.red} accessibilityLiveRegion="polite" style={{ paddingHorizontal: 18, paddingBottom: 6 }}>{listening ? 'Listening. Ask your question.' : voiceError}</T>}
+      {(voiceError || listening) && <T v="small" color={listening ? t.accent : t.red} accessibilityLiveRegion="polite" style={{ paddingHorizontal: 18, paddingBottom: 6 }}>{listening ? 'Listening. Ask your question.' : voiceError}</T>}
       {user ? <Composer value={text} onChange={setText} onSend={() => void ask(text)} placeholder="Ask about this game" busy={busy} max={300}
-        extra={canListen && <IconButton name={listening ? 'stop-circle' : 'mic-outline'} label={listening ? 'Stop listening' : 'Ask by voice'} color={t.green} onPress={toggleMic} />} />
+        extra={canListen && <IconButton name={listening ? 'stop-circle' : 'mic-outline'} label={listening ? 'Stop listening' : 'Ask by voice'} color={t.accent} onPress={toggleMic} />} />
         : <View style={{ padding: 12 }}><Button label="Log in to ask" onPress={() => router.push('/login')} /></View>}
     </View>
   );
