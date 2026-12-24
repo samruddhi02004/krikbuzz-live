@@ -4,7 +4,7 @@ import { Animated, Image, Modal, Pressable, StyleSheet } from 'react-native';
 import { nativeDriver, Tap } from './kit';
 
 /** The colour at the edge of the film, so the film has no visible border on any screen shape. */
-export const FILM_EDGE = '#221662';
+export const FILM_EDGE = '#112E84';
 const OPENING_MS = 3700; // the name is complete, and only the ball is still pulsing
 
 /** Plays the logo film once over the whole screen, then fades out. A tap skips the rest. */
