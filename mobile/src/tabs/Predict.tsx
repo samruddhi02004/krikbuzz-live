@@ -5,7 +5,8 @@ import { useLiveEvent, useMatch, useMatchContext } from '@/lib/match';
 import { bucketText, plural } from '@/lib/score';
 import { useSession } from '@/lib/session';
 import type { BoardRow, Prediction } from '@/lib/types';
-import { Icon, Notice, Segments, Skeleton, T } from '@/ui/kit';
+import { Avatar, Icon, Notice, Segments, Skeleton, T } from '@/ui/kit';
+import { Shift, Tick } from '@/ui/motion';
 import { font, useTheme } from '@/ui/theme';
 import { PredictCard } from './PredictCard';
 
@@ -16,7 +17,7 @@ function Mine({ p, game }: { p: Prediction; game: number }) {
   return (
     <View accessible style={[s.row, { borderBottomColor: t.line }]}>
       <View style={{ flex: 1 }}><T v="strong">{`${bucketText[p.bucket]} runs`}</T><T v="small" soft>{`${where}. ${result}`}</T></View>
-      {p.status === 'scored' ? <T color={p.points ? t.green : t.soft} style={{ fontFamily: font.numBold, fontSize: 24, lineHeight: 28 }}>{p.points ? `+${p.points}` : '0'}</T>
+      {p.status === 'scored' ? <T color={p.points ? t.accent : t.soft} style={{ fontFamily: font.numBold, fontSize: 24, lineHeight: 28 }}>{p.points ? `+${p.points}` : '0'}</T>
         : <Icon name={p.status === 'pending' ? 'time-outline' : 'remove-circle-outline'} size={20} color={t.soft} />}
     </View>
   );
@@ -47,16 +48,19 @@ export function Predict() {
       <View style={{ gap: 10 }}>
         <T v="heading" accessibilityRole="header">Leaderboard</T>
         <Segments<'game' | 'all'> label="Leaderboard range" options={[{ value: 'game', label: 'This game' }, { value: 'all', label: 'All games' }]} value={scope} onChange={setScope} />
-        {!rows ? (failed && scope === 'game' ? <T soft>The leaderboard couldn't load. It will try again after the next over.</T> : <ActivityIndicator color={t.green} style={{ margin: 20 }} />)
+        {!rows ? (failed && scope === 'game' ? <T soft>The leaderboard couldn't load. It will try again after the next over.</T> : <ActivityIndicator color={t.accent} style={{ margin: 20 }} />)
           : !rows.length ? <Notice icon="trophy-outline" title="Nobody's on the board" text="Predict the next over and take the top spot." />
-            : rows.map((r) => {
+            : rows.map((r, k) => {
               const you = r.userId === user?.id;
               return (
-                <View key={r.userId} accessible accessibilityLabel={`${r.rank}. ${r.name}${you ? ', you' : ''}, ${plural(r.points, 'point')}`} style={[s.row, { borderBottomColor: t.line }, you && { backgroundColor: t.greenWash, borderRadius: 10, borderBottomWidth: 0, paddingHorizontal: 10, marginHorizontal: -10 }]}>
+                <Shift key={r.userId} index={k}>
+                <View accessible accessibilityLabel={`${r.rank}. ${r.name}${you ? ', you' : ''}, ${plural(r.points, 'point')}`} style={[s.row, { borderBottomColor: t.line }, you && { backgroundColor: t.accentWash, borderRadius: 10, borderBottomWidth: 0, paddingHorizontal: 10, marginHorizontal: -10 }]}>
                   <T v="num" soft={r.rank > 3} style={{ width: 28, fontSize: 20 }}>{r.rank}</T>
+                  <Avatar id={r.userId} name={r.name} />
                   <View style={{ flex: 1 }}><T v="strong" numberOfLines={1}>{you ? `${r.name} (you)` : r.name}</T><T v="small" soft>{`${r.correct} right of ${r.predictions}`}</T></View>
-                  <T style={{ fontFamily: font.numBold, fontSize: 24, lineHeight: 28 }}>{r.points}</T>
+                  <Tick style={{ fontFamily: font.numBold, fontSize: 24, lineHeight: 28 }} value={r.points} />
                 </View>
+                </Shift>
               );
             })}
       </View>

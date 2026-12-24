@@ -5,6 +5,7 @@ import { ApiError } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { Field } from '@/ui/Field';
 import { Button, FormError, IconButton, Segments, T } from '@/ui/kit';
+import { Logo } from '@/ui/Logo';
 import { Screen } from '@/ui/Screen';
 import { board } from '@/ui/theme';
 
@@ -37,7 +38,7 @@ export default function Login() {
     }
   }
   return (
-    <Screen top={<View style={{ height: 52, flexDirection: 'row', alignItems: 'center', paddingLeft: 4 }}><IconButton name="close" label="Close" color={board.text} onPress={close} /></View>}>
+    <Screen top={<View style={{ height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 16, paddingRight: 4 }}><Logo height={30} /><IconButton name="close" label="Close" color={board.text} onPress={close} /></View>}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, gap: 16 }}>
         <T v="title" accessibilityRole="header">{mode === 'signup' ? 'Join the match' : 'Welcome back'}</T>
         <T soft>{mode === 'signup' ? 'Predict every over, chat with other fans and ask the match anything.' : 'Your points and predictions are where you left them.'}</T>

@@ -4,7 +4,7 @@ import {
   AccessibilityInfo, ActivityIndicator, Animated, Platform, Pressable, StyleSheet, Text, View,
   type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle,
 } from 'react-native';
-import { font, useTheme } from './theme';
+import { board, font, marks, personColor, teamColor, useTheme } from './theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 export const Icon = Ionicons;
@@ -59,10 +59,10 @@ export function Button({ label, onPress, busy, disabled, kind = 'primary', icon,
 }) {
   const t = useTheme();
   const primary = kind === 'primary';
-  const color = primary ? t.onAccent : t.green;
+  const color = primary ? t.onAccent : t.accent;
   return (
     <Tap onPress={onPress} disabled={disabled || busy} accessibilityLabel={label} accessibilityState={{ busy }}
-      style={[kit.button, { backgroundColor: primary ? t.green : t.greenWash, opacity: disabled && !busy ? 0.5 : 1 }, style]}>
+      style={[kit.button, { backgroundColor: primary ? t.accent : t.accentWash, opacity: disabled && !busy ? 0.5 : 1 }, style]}>
       {busy ? <ActivityIndicator color={color} /> : <>{icon && <Icon name={icon} size={18} color={color} />}<T v="strong" color={color}>{label}</T></>}
     </Tap>
   );
@@ -74,13 +74,27 @@ export function IconButton({ name, label, onPress, color, selected }: { name: Ic
 
 export function Segments<V extends string>({ options, value, onChange, label }: { options: { value: V; label: string }[]; value: V; onChange(v: V): void; label: string }) {
   const t = useTheme();
+  const reduced = useReducedMotion();
+  const at = Math.max(0, options.findIndex((o) => o.value === value));
+  const [cell, setCell] = useState(0);
+  const x = useRef(new Animated.Value(0)).current;
+  const placed = useRef(0);
+  useEffect(() => {
+    if (!cell) return;
+    // The first placing, and any change of width, happens without a slide.
+    if (placed.current !== cell || reduced) x.setValue(at * cell);
+    else Animated.spring(x, { toValue: at * cell, speed: 18, bounciness: 4, useNativeDriver: nativeDriver }).start();
+    placed.current = cell;
+  }, [at, cell, reduced, x]);
+  const thumb = { backgroundColor: t.dark ? t.line : t.card };
   return (
     <View accessibilityRole="tablist" accessibilityLabel={label} style={[kit.segments, { backgroundColor: t.sunk }]}>
+      {!!cell && <Animated.View style={[kit.thumb, thumb, { width: cell, transform: [{ translateX: x }] }]} />}
       {options.map((o) => {
         const on = o.value === value;
         return (
           <Pressable key={o.value} onPress={() => onChange(o.value)} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on}
-            style={[kit.segment, on && { backgroundColor: t.dark ? t.line : t.card }]}>
+            onLayout={o === options[0] ? (e) => setCell(e.nativeEvent.layout.width) : undefined} style={[kit.segment, on && !cell && thumb]}>
             <T v="small" numberOfLines={1} color={on ? t.ink : t.soft} style={{ fontFamily: on ? font.bold : font.medium }}>{o.label}</T>
           </Pressable>
         );
@@ -135,10 +149,10 @@ export function Skeleton({ heights }: { heights: number[] }) {
 }
 
 const chipStyle = (chip: string, t: ReturnType<typeof useTheme>, onBoard: boolean) => {
-  if (chip === 'W') return { bg: '#B4261E', fg: '#FFFFFF' };
+  if (chip === 'W') return marks.wicket;
   if (chip === '4') return { bg: t.four, fg: t.onFour };
-  if (chip === '6') return onBoard ? { bg: '#CFC8FF', fg: '#221A66' } : { bg: t.six, fg: t.onSix };
-  return onBoard ? { bg: '#1B5B46', fg: '#F6F4EA' } : { bg: t.sunk, fg: t.ink };
+  if (chip === '6') return onBoard ? marks.six : { bg: t.six, fg: t.onSix };
+  return onBoard ? { bg: board.chip, fg: board.text } : { bg: t.sunk, fg: t.ink };
 };
 export function BallChip({ chip, size = 30, onBoard = false }: { chip: string; size?: number; onBoard?: boolean }) {
   const t = useTheme();
@@ -152,10 +166,23 @@ export function BallChip({ chip, size = 30, onBoard = false }: { chip: string; s
   );
 }
 
+function Disc({ text, bg, fg, size, ring }: { text: string; bg: string; fg: string; size: number; ring?: boolean }) {
+  return (
+    <View aria-hidden importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', borderWidth: ring ? 2 : 0, borderColor: 'rgba(255,255,255,0.85)' }}>
+      <Text allowFontScaling={false} style={{ fontFamily: font.numBold, fontSize: size * 0.38, color: fg }}>{text}</Text>
+    </View>
+  );
+}
+export const TeamBadge = ({ id, short, size = 36 }: { id: string; short: string; size?: number }) => <Disc text={short} {...teamColor(id)} size={size} ring />;
+export const Avatar = ({ id, name, size = 34 }: { id: string; name: string; size?: number }) => (
+  <Disc text={name.trim().split(/\s+/).slice(0, 2).map((w) => [...w][0]).join('').toUpperCase()} bg={personColor(id)} fg="#FFFFFF" size={size} />
+);
+
 export const kit = StyleSheet.create({
   button: { minHeight: 48, borderRadius: 10, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
   segments: { flexDirection: 'row', padding: 3, borderRadius: 10 },
+  thumb: { position: 'absolute', left: 3, top: 3, bottom: 3, borderRadius: 8 },
   segment: { flex: 1, minHeight: 38, borderRadius: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
   card: { borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, padding: 14 },
   notice: { alignItems: 'center', justifyContent: 'center', gap: 8, padding: 28, flexGrow: 1 },

@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect, useRouter } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,7 +8,9 @@ import { api, getServer } from '@/lib/api';
 import { plural } from '@/lib/score';
 import { useSession } from '@/lib/session';
 import type { MatchBrief, RecentGame } from '@/lib/types';
-import { Icon, IconButton, Notice, Skeleton, T, Tap } from '@/ui/kit';
+import { Icon, IconButton, Notice, Skeleton, T, Tap, TeamBadge } from '@/ui/kit';
+import { Logo } from '@/ui/Logo';
+import { LiveDot } from '@/ui/motion';
 import { ScorePlates } from '@/ui/Plates';
 import { Screen } from '@/ui/Screen';
 import { board, useTheme } from '@/ui/theme';
@@ -22,23 +25,26 @@ function LiveCard({ m, onPress }: { m: MatchBrief; onPress(): void }) {
   const line = m.result ? m.result.text : now.target !== null ? `Need ${now.needed} from ${plural(now.ballsLeft, 'ball')}` : `${now.runRate.toFixed(2)} runs an over`;
   return (
     <Tap onPress={onPress} accessibilityLabel={`${m.title}. ${batting.name} ${now.runs} for ${now.wickets} after ${now.overs} overs, against ${other.name}. ${line}. Open match`} style={s.live}>
+      <LinearGradient colors={board.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 16 }}>
       <View style={s.between}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, flexShrink: 1 }}>
-          <View style={s.liveDot} /><T v="small" color={board.soft} numberOfLines={1}>{`Live. ${m.title}, game ${m.game}`}</T>
+          <LiveDot /><T v="small" color={board.soft} numberOfLines={1}>{`Live. ${m.title}, game ${m.game}`}</T>
         </View>
         {m.fans > 0 && <View style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}><Icon name="people" size={14} color={board.soft} /><T v="small" color={board.soft}>{m.fans}</T></View>}
       </View>
       <View style={[s.between, { marginTop: 10 }]}>
+        <TeamBadge id={batting.id} short={batting.short} size={40} />
         <View style={{ flex: 1, gap: 2 }}>
-          <T v="heading" color={board.text} numberOfLines={1}>{batting.name}</T>
+          <T v="heading" color={board.text} numberOfLines={2} style={{ lineHeight: 21 }}>{batting.name}</T>
           <T v="small" color={board.soft}>{`${now.overs} overs`}</T>
         </View>
-        <ScorePlates runs={now.runs} wickets={now.wickets} size={44} />
+        <ScorePlates runs={now.runs} wickets={now.wickets} size={40} />
       </View>
       <View style={[s.between, s.foot]}>
         {!m.result && <T color={board.soft} numberOfLines={1} style={{ flexShrink: 1 }}>{first ? `${other.name} ${first.runs}/${first.wickets}` : `${other.name} to bat`}</T>}
         <T v="strong" color={board.bat} numberOfLines={1}>{line}</T>
       </View>
+      </LinearGradient>
     </Tap>
   );
 }
@@ -74,12 +80,12 @@ export default function HomeScreen() {
   return (
     <Screen top={
       <View style={[s.between, { paddingLeft: 16, paddingRight: 8, height: 56 }]}>
-        <T v="title" color={board.text} accessibilityRole="header">Krikbuzz</T>
+        <Logo height={38} />
         <IconButton name={user ? 'person-circle' : 'person-circle-outline'} label={user ? `Profile, ${user.name}` : 'Log in or change settings'} color={board.text} onPress={() => router.push('/profile')} />
       </View>
     }>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 + insets.bottom, gap: 14, flexGrow: 1 }}
-        refreshControl={<RefreshControl refreshing={pulling} tintColor={t.green} onRefresh={() => { setPulling(true); void load().finally(() => setPulling(false)); }} />}>
+        refreshControl={<RefreshControl refreshing={pulling} tintColor={t.accent} onRefresh={() => { setPulling(true); void load().finally(() => setPulling(false)); }} />}>
         {failed && home && <View accessibilityRole="alert" style={[s.offline, { backgroundColor: t.sunk }]}><Icon name="cloud-offline-outline" size={18} color={t.soft} /><T v="small" soft style={{ flex: 1 }}>You're offline. These scores are from your last visit.</T></View>}
         {!home ? (failed ? <Notice icon="cloud-offline-outline" title="Can't reach the match centre" text="Check your connection. If you run your own server, check its address in Profile." action={{ label: 'Try again', onPress: () => void load() }} />
           : <Skeleton heights={[170, 170, 60, 60]} />) : (
@@ -103,8 +109,7 @@ export default function HomeScreen() {
 
 const s = StyleSheet.create({
   between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  live: { backgroundColor: board.bg, borderRadius: 14, padding: 16 },
-  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#FF6B5E' },
+  live: { borderRadius: 16, overflow: 'hidden' },
   foot: { marginTop: 14, paddingTop: 11, borderTopWidth: 1, borderTopColor: board.line },
   offline: { flexDirection: 'row', gap: 8, padding: 10, borderRadius: 10, alignItems: 'center' },
   result: { flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },

@@ -1,9 +1,10 @@
-import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useMatch } from '@/lib/match';
 import { overs, plural, teamName, teamShort } from '@/lib/score';
 import type { Innings } from '@/lib/types';
-import { Notice, Segments, Skeleton, T } from '@/ui/kit';
+import { nativeDriver, Notice, Segments, Skeleton, T, useReducedMotion } from '@/ui/kit';
+import { Tick } from '@/ui/motion';
 import { font, useTheme } from '@/ui/theme';
 import { SummaryCard } from './Live';
 
@@ -24,13 +25,29 @@ const Row = ({ name, note, values, strong, label, mark }: { name: string; note?:
         <T v={mark ? 'strong' : 'body'} numberOfLines={1}>{name}</T>
         {note && <T v="small" soft>{note}</T>}
       </View>
-      {values.map((x, k) => <T key={k} v="num" soft={k !== strong} style={[s.cell, k === strong && { fontFamily: font.numBold }]}>{x}</T>)}
+      {values.map((x, k) => <Tick key={k} v="num" soft={k !== strong} style={[s.cell, k === strong && { fontFamily: font.numBold }]} value={x} />)}
     </View>
   );
 };
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <View style={{ gap: 4 }}><T v="heading" accessibilityRole="header">{title}</T>{children}</View>
 );
+
+/** Grows from the ground when the chart opens, and again as runs are added to its over. */
+function Bar({ height, delay, color, on }: { height: number; delay: number; color: string; on: boolean }) {
+  const grow = useRef(new Animated.Value(0)).current;
+  const last = useRef(0);
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    if (reduced) { grow.setValue(1); return; }
+    const first = last.current === 0;
+    grow.setValue(last.current / height);
+    last.current = height;
+    Animated.timing(grow, { toValue: 1, duration: 380, delay: first ? delay : 0, easing: Easing.out(Easing.cubic), useNativeDriver: nativeDriver }).start();
+    // Only a new height moves the bar.
+  }, [height, reduced, grow]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <Animated.View style={{ alignSelf: 'stretch', height, borderTopLeftRadius: 3, borderTopRightRadius: 3, backgroundColor: color, opacity: on ? 1 : 0.5, transformOrigin: '50% 100%', transform: [{ scaleY: grow }] }} />;
+}
 
 /** Runs per over. A red dot marks each wicket. Tapping a bar names the over. */
 function OverBars({ innings: i }: { innings: Innings }) {
@@ -50,7 +67,7 @@ function OverBars({ innings: i }: { innings: Innings }) {
           return (
             <Pressable key={k} onPress={() => setPicked(o.over)} accessibilityRole="button" accessibilityLabel={`Over ${o.over}, ${plural(o.runs, 'run')}, ${plural(o.wickets, 'wicket')}`} style={s.bar}>
               {Array.from({ length: Math.min(o.wickets, 4) }, (_, w) => <View key={w} style={[s.wicket, { backgroundColor: t.red }]} />)}
-              <View style={{ alignSelf: 'stretch', height: Math.max(2, (o.runs / top) * 84), borderTopLeftRadius: 3, borderTopRightRadius: 3, backgroundColor: t.green, opacity: o.over === shown.over ? 1 : 0.5 }} />
+              <Bar height={Math.max(2, (o.runs / top) * 84)} delay={k * 22} color={t.accent} on={o.over === shown.over} />
             </Pressable>
           );
         })}
@@ -90,8 +107,8 @@ export function Scorecard() {
               const note = b.out ? b.howOut! : i.complete ? 'not out' : b.id === i.striker ? 'on strike' : 'batting';
               return <Row key={b.id} name={b.name} mark={!b.out} note={note} strong={0} values={[b.runs, b.balls, b.fours, b.sixes, sr].map(String)} label={`${b.name}, ${note}, ${b.runs} off ${plural(b.balls, 'ball')}, ${plural(b.fours, 'four')}, ${plural(b.sixes, 'six', 'sixes')}, strike rate ${sr}`} />;
             })}
-            <View style={s.line}><T style={{ flex: 1 }}>Extras <T v="small" soft>{`wd ${i.extras.wides}, nb ${i.extras.noballs}, b ${i.extras.byes}, lb ${i.extras.legbyes}`}</T></T><T v="num">{i.extras.total}</T></View>
-            <View style={s.line}><T v="strong" style={{ flex: 1 }}>{`Total (${overs(i.legalBalls)} overs)`}</T><T v="num" style={{ fontFamily: font.numBold, fontSize: 21 }}>{`${i.runs}/${i.wickets}`}</T></View>
+            <View style={s.line}><T style={{ flex: 1 }}>Extras <T v="small" soft>{`wd ${i.extras.wides}, nb ${i.extras.noballs}, b ${i.extras.byes}, lb ${i.extras.legbyes}`}</T></T><Tick v="num" value={i.extras.total} /></View>
+            <View style={s.line}><T v="strong" style={{ flex: 1 }}>{`Total (${overs(i.legalBalls)} overs)`}</T><Tick v="num" style={{ fontFamily: font.numBold, fontSize: 21 }} value={`${i.runs}/${i.wickets}`} /></View>
             {!!squad?.length && <T v="small" soft>{`${i.complete ? 'Did not bat' : 'Yet to bat'}: ${squad.map((p) => p.name).join(', ')}`}</T>}
           </Section>
           <OverBars innings={i} />

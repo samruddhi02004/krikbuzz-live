@@ -20,6 +20,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api') || url.pathname === '/ws') return;
+  // Browsers fetch video in pieces, which can't be saved here. Offline, the app just skips the film.
+  if (url.pathname.endsWith('.mp4')) return;
   if (e.request.mode === 'navigate') {
     // Fresh page when online, saved page when not.
     e.respondWith((async () => {
