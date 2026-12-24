@@ -36,8 +36,8 @@ function LiveCard({ m, onPress }: { m: MatchBrief; onPress(): void }) {
         <ScorePlates runs={now.runs} wickets={now.wickets} size={44} />
       </View>
       <View style={[s.between, s.foot]}>
-        <T color={board.soft} numberOfLines={1} style={{ flexShrink: 1 }}>{first ? `${other.name} ${first.runs}/${first.wickets}` : `${other.name} to bat`}</T>
-        <T v="strong" color={board.bat}>{line}</T>
+        {!m.result && <T color={board.soft} numberOfLines={1} style={{ flexShrink: 1 }}>{first ? `${other.name} ${first.runs}/${first.wickets}` : `${other.name} to bat`}</T>}
+        <T v="strong" color={board.bat} numberOfLines={1}>{line}</T>
       </View>
     </Tap>
   );
