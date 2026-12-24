@@ -87,7 +87,7 @@ export default function HomeScreen() {
 
   return (
     <Screen top={
-      <View style={[s.between, { paddingLeft: 16, paddingRight: 8, height: 56 }]}>
+      <View style={[s.between, { paddingLeft: 16, paddingRight: 8, height: 66 }]}>
         <Logo height={38} />
         <IconButton name={user ? 'person-circle' : 'person-circle-outline'} label={user ? `Profile, ${user.name}` : 'Log in or change settings'} color={board.text} onPress={() => router.push('/profile')} />
       </View>
