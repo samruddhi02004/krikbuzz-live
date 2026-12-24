@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+.expo/
+server/public/
+server/data/
+expo-env.d.ts
+*.log
+.DS_Store

@@ -1,0 +1,12 @@
+{
+  "name": "krikbuzz-live-workspace",
+  "private": true,
+  "scripts": {
+    "setup": "npm --prefix server install && npm --prefix mobile install",
+    "server": "npm --prefix server start",
+    "app": "npm --prefix mobile start",
+    "build:web": "npm --prefix mobile run build:web",
+    "typecheck": "npm --prefix server run typecheck && npm --prefix mobile run typecheck",
+    "test": "npm --prefix server test && npm --prefix mobile test"
+  }
+}
