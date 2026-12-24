@@ -22,9 +22,13 @@ The app uses Expo SDK 58. The Expo Go in the app stores follows the newest SDK, 
 
 Copy `server/.env.example` to `server/.env`. Add a Gemini, Groq or OpenRouter key to turn on AI commentary, moderation, question routing and innings summaries. Without a key, built-in rules do each of those jobs. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` to get an admin account, which can bowl balls from the Live tab.
 
-### Installable app
+### Installable Android app
 
-`npx eas-cli build --platform android` builds an installable app. Set `EXPO_PUBLIC_API_URL` to your deployed server's `https://` address first: Android blocks plain `http://` in release builds.
+On GitHub, open **Actions**, choose **Build mobile app**, and press **Run workflow**. It never starts by itself. When it finishes, download the APK from the bottom of the run's page, unzip it, and open it on an Android phone.
+
+Enter your server's address when you start it. If you leave it empty, set the address in the app under Profile. A build with an `https://` address refuses plain `http://` servers.
+
+The APK is signed with Expo's shared debug key. That is fine for testing, but the Play Store needs your own key.
 
 ## Deploy
 
