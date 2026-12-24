@@ -22,13 +22,21 @@ The app uses Expo SDK 58. The Expo Go in the app stores follows the newest SDK, 
 
 Copy `server/.env.example` to `server/.env`. Add a Gemini, Groq or OpenRouter key to turn on AI commentary, moderation, question routing and innings summaries. Without a key, built-in rules do each of those jobs. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` to get an admin account, which can bowl balls from the Live tab.
 
-### Installable Android app
+### Phone builds
 
-On GitHub, open **Actions**, choose **Build mobile app**, and press **Run workflow**. It never starts by itself. When it finishes, download the APK from the bottom of the run's page, unzip it, and open it on an Android phone.
+On GitHub, open **Actions**, choose **Build mobile app**, and press **Run workflow**. It never starts by itself. Pick the device and the build type, and check the server address. The finished app is at the bottom of the run's page.
 
-Enter your server's address when you start it. If you leave it empty, set the address in the app under Profile. A build with an `https://` address refuses plain `http://` servers.
+| | Preview, for testing | Production, for the stores |
+| --- | --- | --- |
+| **Android** | An APK. Unzip it and open it on any Android phone. | An AAB to upload to the Play Store. Needs your upload key. |
+| **iOS** | An app for the iPhone simulator on a Mac. It can't be installed on an iPhone. | An IPA to upload to App Store Connect. Needs a paid Apple Developer account. |
 
-The APK is signed with Expo's shared debug key. That is fine for testing, but the Play Store needs your own key.
+A build with an `https://` address refuses plain `http://` servers. If a preview has no address, set one in the app under Profile.
+
+Production builds read their keys from **Settings > Secrets and variables > Actions**. Never commit them.
+
+- **Android:** `ANDROID_KEYSTORE_BASE64` (the keystore file in base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Make a keystore once with `keytool -genkeypair -v -keystore upload.keystore -alias upload -keyalg RSA -keysize 2048 -validity 10000`, and keep a backup.
+- **iOS:** `APPLE_TEAM_ID`, and an App Store Connect API key with the Admin role: `APP_STORE_KEY_ID`, `APP_STORE_ISSUER_ID` and `APP_STORE_KEY_P8` (the text of the `.p8` file).
 
 ## Deploy
 

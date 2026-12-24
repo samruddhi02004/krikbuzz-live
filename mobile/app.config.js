@@ -10,8 +10,8 @@ const allowHttp = (config) => withAndroidManifest(config, (c) => {
 });
 
 module.exports = ({ config }) => {
-  // Android installs an update only when this number goes up, so each build on GitHub uses its run number.
-  const versionCode = Number(process.env.BUILD_NUMBER) || 1;
-  const app = { ...config, android: { ...config.android, versionCode } };
+  // Phones and stores accept an update only when this number goes up, so each build on GitHub uses its run number.
+  const build = Number(process.env.BUILD_NUMBER) || 1;
+  const app = { ...config, android: { ...config.android, versionCode: build }, ios: { ...config.ios, buildNumber: String(build) } };
   return process.env.ALLOW_HTTP === '1' ? allowHttp(app) : app;
 };
