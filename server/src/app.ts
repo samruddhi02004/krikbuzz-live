@@ -213,6 +213,8 @@ export async function createApp(config: Config, llm = new Llm()) {
   if (existsSync(web)) {
     app.use(express.static(web, { setHeaders: (res, path) => { res.set('Cache-Control', /_expo|assets/.test(path) ? 'public, max-age=31536000, immutable' : 'no-cache'); } }));
     app.get('/{*path}', (_req, res) => void res.sendFile(resolve(web, 'index.html'), { headers: { 'Cache-Control': 'no-cache' } }));
+  } else {
+    app.get('/', (_req, res) => void res.json({ name: 'Krikbuzz Live server', status: 'ok', matches: '/api/matches' }));
   }
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

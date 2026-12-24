@@ -47,6 +47,7 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
       signal: abort.signal,
     });
   } catch {
+    if (abort.signal.aborted) throw new ApiError(0, 'The server is taking a while to answer. Try again in a moment.', 'timeout');
     throw new ApiError(0, 'Can\'t reach the server. Check your connection and try again.', 'network');
   } finally {
     clearTimeout(timer);
