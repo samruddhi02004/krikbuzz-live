@@ -11,6 +11,7 @@ import { Live } from '@/tabs/Live';
 import { Predict } from '@/tabs/Predict';
 import { Scorecard } from '@/tabs/Scorecard';
 import { Icon, IconButton, Notice, Skeleton, T, nativeDriver, type IconName } from '@/ui/kit';
+import { Logo } from '@/ui/Logo';
 import { Enter, LiveDot } from '@/ui/motion';
 import { Scoreboard } from '@/ui/Scoreboard';
 import { Screen } from '@/ui/Screen';
@@ -95,7 +96,8 @@ function Centre() {
       <>
         <View style={s.bar}>
           <IconButton name="chevron-back" label="Back to matches" color={board.text} onPress={back} />
-          <T v="small" color={board.soft} numberOfLines={1} style={{ flex: 1 }}>{match ? `${match.title}, game ${match.game}` : 'Match centre'}</T>
+          <Logo height={27} />
+          <T v="small" color={board.soft} numberOfLines={2} style={{ flex: 1, marginLeft: 12, fontSize: 12, lineHeight: 15 }}>{match ? `${match.title}, game ${match.game}` : 'Match centre'}</T>
           <View accessible accessibilityLabel={`${status === 'live' ? 'Live' : 'Connecting'}. ${plural(fans, 'fan')} watching`} style={s.fans}>
             <LiveDot on={status === 'live'} />
             <T v="small" color={board.text}>{missing ? 'Not found' : status === 'live' ? `${fans} watching` : status === 'offline' ? 'Offline' : 'Connecting'}</T>

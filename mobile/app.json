@@ -11,12 +11,12 @@
     "ios": { "bundleIdentifier": "live.krikbuzz.app", "supportsTablet": true, "infoPlist": { "NSAppTransportSecurity": { "NSAllowsLocalNetworking": true } } },
     "android": {
       "package": "live.krikbuzz.app",
-      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#16389E" }
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#3A2690" }
     },
     "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png", "name": "Krikbuzz Live", "themeColor": "#16389E" },
     "plugins": [
       ["expo-router", { "asyncRoutes": false }], "expo-font", "expo-secure-store",
-      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 160, "backgroundColor": "#16389E" }]
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 160, "backgroundColor": "#221662" }]
     ],
     "experiments": { "typedRoutes": false }
   }

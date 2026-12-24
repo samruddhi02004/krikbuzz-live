@@ -5,6 +5,7 @@ import { defaultServer, getServer, setServer } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { Field } from '@/ui/Field';
 import { Button, Card, FormError, IconButton, Segments, T } from '@/ui/kit';
+import { Logo } from '@/ui/Logo';
 import { Screen } from '@/ui/Screen';
 import { board, ThemeChoiceContext, type ThemeChoice } from '@/ui/theme';
 
@@ -39,8 +40,9 @@ export default function Profile() {
     }
   }
   return (
-    <Screen top={<View style={{ height: 56, flexDirection: 'row', alignItems: 'center', paddingLeft: 4 }}><IconButton name="chevron-back" label="Back" color={board.text} onPress={back} /><T v="heading" color={board.text} accessibilityRole="header">Profile</T></View>}>
+    <Screen top={<View style={{ height: 56, flexDirection: 'row', alignItems: 'center', paddingLeft: 4 }}><IconButton name="chevron-back" label="Back" color={board.text} onPress={back} /><Logo height={30} /></View>}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 24 }}>
+        <T v="title" accessibilityRole="header">Profile</T>
         {user ? (
           <Card style={{ gap: 12 }}>
             <View><T v="title">{user.name}</T><T soft>{user.email}</T>{user.role === 'admin' && <T soft>Admin</T>}</View>

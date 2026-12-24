@@ -9,6 +9,7 @@ import { plural } from '@/lib/score';
 import { useSession } from '@/lib/session';
 import type { MatchBrief, RecentGame } from '@/lib/types';
 import { Icon, IconButton, Notice, Skeleton, T, Tap, TeamBadge } from '@/ui/kit';
+import { Logo } from '@/ui/Logo';
 import { LiveDot } from '@/ui/motion';
 import { ScorePlates } from '@/ui/Plates';
 import { Screen } from '@/ui/Screen';
@@ -79,7 +80,7 @@ export default function HomeScreen() {
   return (
     <Screen top={
       <View style={[s.between, { paddingLeft: 16, paddingRight: 8, height: 56 }]}>
-        <T v="title" color={board.text} accessibilityRole="header">Krikbuzz</T>
+        <Logo height={38} />
         <IconButton name={user ? 'person-circle' : 'person-circle-outline'} label={user ? `Profile, ${user.name}` : 'Log in or change settings'} color={board.text} onPress={() => router.push('/profile')} />
       </View>
     }>

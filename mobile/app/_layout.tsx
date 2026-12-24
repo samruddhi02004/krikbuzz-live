@@ -8,25 +8,37 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useMemo, useState } from 'react';
-import { Platform, useColorScheme } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Platform, useColorScheme, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SessionProvider, useSession } from '@/lib/session';
+import { useReducedMotion } from '@/ui/kit';
+import { LogoFilm } from '@/ui/Logo';
 import { loadChoice, saveChoice, ThemeChoiceContext, ThemeContext, themes, type ThemeChoice } from '@/ui/theme';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function Screens() {
   const { ready } = useSession();
-  useEffect(() => { if (ready) void SplashScreen.hideAsync().catch(() => {}); }, [ready]);
+  const reduced = useReducedMotion();
+  const [opening, setOpening] = useState(true);
+  const showing = opening && !reduced;
+  const uncover = useCallback(() => void SplashScreen.hideAsync().catch(() => {}), []);
+  const opened = useCallback(() => setOpening(false), []);
+  // The still splash stays up until the film has a frame to show, so nothing flashes in between.
+  useEffect(() => { if (ready && !showing) uncover(); }, [ready, showing, uncover]);
   if (!ready) return null;
   return (
+    <View style={{ flex: 1 }}>
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" options={{ title: 'Krikbuzz Live' }} />
       <Stack.Screen name="match/[id]" options={{ title: 'Match centre' }} />
       <Stack.Screen name="login" options={{ title: 'Log in', presentation: 'modal' }} />
       <Stack.Screen name="profile" options={{ title: 'Profile' }} />
     </Stack>
+    {/* The first screen loads underneath, so the score is ready when the film ends. */}
+    {showing && <LogoFilm opening onReady={uncover} onDone={opened} />}
+    </View>
   );
 }
 
